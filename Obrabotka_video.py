@@ -7,6 +7,11 @@ import ctypes  # для низкоуровневого управления мы
 import time  # для работы с задержками
 import keyboard  # для отслеживания нажатия клавиш
 import random  # для добавления случайности (анти-детект)
+import time
+import threading
+import win32api
+import win32con
+from pynput import keyboard
 
 # Загрузка обученной YOLO модели
 model = YOLO('C:\\Raspoz\\Bolotnik\\Bolotnik.pt')
@@ -73,7 +78,91 @@ def game_aim(target_x, target_y):
         # Небольшая задержка между шагами для плавности
         time.sleep(0.01)
         left_click()
+'''Движение'''
+class FastMouseMover_d:
+    def init(self):
+        self.active = True
+        self.speed = 8  # Увеличенная скорость
+        self.delay = 0.002  # Минимальная задержка
+        
+    def move_mouse(self):
+        """Основной цикл движения мыши"""
+        while self.active:
+            win32api.mouse_event(win32con.MOUSEEVENTF_MOVE, 0, self.speed, 0, 0)
+            time.sleep(self.delay)
+    
+    def on_press(self, key):
+        """Обработка клавиш"""
+        if key == keyboard.Key.f12:
+            self.active = not self.active
+            print(f"{'Старт' if self.active else 'Стоп'}")
+        
+    def start(self):
+        """Запуск программы"""
+        print("Автодвижение мыши - F12: вкл/выкл, ESC: выход")
+        
+        # Запуск движения в отдельном потоке
+        thread = threading.Thread(target=self.move_mouse, daemon=True)
+        thread.start()
+        
+        # Слушатель клавиатуры
+        with keyboard.Listener(on_press=self.on_press) as listener:
+            listener.join()
 
+class FastMouseMover_r:
+    def init(self):
+        self.active = True
+        self.speed = 8  # Скорость движения
+        self.delay = 0.002  # Задержка
+        
+    def move_mouse(self):
+        """Движение мыши вправо"""
+        while self.active:
+            win32api.mouse_event(win32con.MOUSEEVENTF_MOVE, self.speed, 0, 0, 0)
+            time.sleep(self.delay)
+    
+    def on_press(self, key):
+        """Обработка клавиш"""
+        if key == keyboard.Key.f12:
+            self.active = not self.active
+            print(f"{'Старт' if self.active else 'Стоп'}")
+    
+    def start(self):
+        """Запуск программы"""
+        print("Автодвижение мыши ВПРАВО - F12: вкл/выкл, ESC: выход")
+        
+        thread = threading.Thread(target=self.move_mouse, daemon=True)
+        thread.start()
+        
+        with keyboard.Listener(on_press=self.on_press) as listener:
+            listener.join()
+class FastMouseMover_l:
+    def init(self):
+        self.active = True
+        self.speed = -8  # Отрицательная скорость для движения влево
+        self.delay = 0.002
+        
+    def move_mouse(self):
+        """Движение мыши влево"""
+        while self.active:
+            win32api.mouse_event(win32con.MOUSEEVENTF_MOVE, self.speed, 0, 0, 0)
+            time.sleep(self.delay)
+    
+    def on_press(self, key):
+        """Обработка клавиш"""
+        if key == keyboard.Key.f12:
+            self.active = not self.active
+            print(f"{'Старт' if self.active else 'Стоп'}")
+       
+    def start(self):
+        """Запуск программы"""
+        print("Автодвижение мыши ВЛЕВО - F12: вкл/выкл, ESC: выход")
+        
+        thread = threading.Thread(target=self.move_mouse, daemon=True)
+        thread.start()
+        
+        with keyboard.Listener(on_press=self.on_press) as listener:
+            listener.join()
 # Основной бесконечный цикл программы
 while True:
     # Захват скриншота всего экрана
@@ -123,10 +212,10 @@ while True:
                     # Перемещаем мышь к центру обнаруженного врага
                     game_aim(center_x, center_y)
                     
-                    # Закомментированный код для авто-выстрела:
-                    # ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)  # Нажатие ЛКМ
-                    # time.sleep(0.1)  # Задержка перед отпусканием
-                    # ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)  # Отпускание ЛКМ
+                    Закомментированный код для авто-выстрела:
+                    ctypes.windll.user32.mouse_event(0x0002, 0, 0, 0, 0)  # Нажатие ЛКМ
+                    time.sleep(0.1)  # Задержка перед отпусканием
+                    ctypes.windll.user32.mouse_event(0x0004, 0, 0, 0, 0)  # Отпускание ЛКМ
 
     # Проверка нажатия клавиши 'q' для выхода из программы
     if keyboard.is_pressed('q'):
@@ -134,4 +223,5 @@ while True:
 
     # Задержка между обработкой кадров для снижения нагрузки на CPU
     time.sleep(0.1)  # 100 мс задержка
+
 
